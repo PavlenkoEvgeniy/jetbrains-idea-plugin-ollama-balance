@@ -1,0 +1,75 @@
+<idea-plugin>
+  <id>dev.pavlenkoevgeniy.ollama-balance</id>
+  <name>Ollama Balance</name>
+  <version>1.0.0</version>
+  <vendor>PavlenkoEvgeniy</vendor>
+  <description><![CDATA[
+    Shows how many ollama.com cloud credits are left in the IDE status bar.
+    The balance comes from the documented <code>GET /api/balance</code> endpoint and is parsed defensively.
+    Unofficial — not affiliated with, endorsed by, or supported by Ollama.
+  ]]></description>
+
+  <idea-version since-build="233"/>
+
+  <depends>com.intellij.modules.platform</depends>
+  <resource-bundle>messages.OllamaBalanceBundle</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <statusBarWidgetFactory
+        id="OllamaBalance"
+        implementation="dev.pavlenkoevgeniy.ollamabalance.OllamaBalanceStatusBarWidgetFactory"/>
+    <notificationGroup id="Ollama Balance" displayType="BALLOON"/>
+    <applicationConfigurable
+        parentId="tools"
+        instance="dev.pavlenkoevgeniy.ollamabalance.OllamaBalanceConfigurable"
+        id="dev.pavlenkoevgeniy.ollamabalance.settings"
+        displayName="Ollama Balance"/>
+  </extensions>
+
+  <actions>
+    <group id="OllamaBalance.Popup" text="Ollama Balance" popup="true"/>
+    <group id="OllamaBalance.Menu" text="Ollama Balance" popup="true">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </group>
+
+    <action id="OllamaBalance.UpdateNow"
+            class="dev.pavlenkoevgeniy.ollamabalance.actions.UpdateNowAction"
+            text="Update Now"
+            description="Force a refresh of Ollama Cloud quota data">
+      <add-to-group group-id="OllamaBalance.Popup" anchor="first"/>
+      <add-to-group group-id="OllamaBalance.Menu" anchor="first"/>
+    </action>
+
+    <action id="OllamaBalance.SetApiKey"
+            class="dev.pavlenkoevgeniy.ollamabalance.actions.SetApiKeyAction"
+            text="Set API Key…"
+            description="Store the ollama.com API key in the system keychain">
+      <add-to-group group-id="OllamaBalance.Popup" anchor="after" relative-to-action="OllamaBalance.UpdateNow"/>
+      <add-to-group group-id="OllamaBalance.Menu" anchor="after" relative-to-action="OllamaBalance.UpdateNow"/>
+    </action>
+
+    <action id="OllamaBalance.ShowDetails"
+            class="dev.pavlenkoevgeniy.ollamabalance.actions.ShowDetailsAction"
+            text="Show Details"
+            description="Show the quota breakdown, spend statistics and last update time">
+      <add-to-group group-id="OllamaBalance.Popup" anchor="after" relative-to-action="OllamaBalance.SetApiKey"/>
+      <add-to-group group-id="OllamaBalance.Menu" anchor="after" relative-to-action="OllamaBalance.SetApiKey"/>
+    </action>
+
+    <action id="OllamaBalance.CopyRawResponse"
+            class="dev.pavlenkoevgeniy.ollamabalance.actions.CopyRawResponseAction"
+            text="Copy Raw Response"
+            description="Copy the raw HTTP response bodies without the API key">
+      <add-to-group group-id="OllamaBalance.Popup" anchor="after" relative-to-action="OllamaBalance.ShowDetails"/>
+      <add-to-group group-id="OllamaBalance.Menu" anchor="after" relative-to-action="OllamaBalance.ShowDetails"/>
+    </action>
+
+    <action id="OllamaBalance.OpenSettings"
+            class="dev.pavlenkoevgeniy.ollamabalance.actions.OpenSettingsAction"
+            text="Open Settings"
+            description="Open Ollama Balance settings">
+      <add-to-group group-id="OllamaBalance.Popup" anchor="last"/>
+      <add-to-group group-id="OllamaBalance.Menu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

@@ -1,0 +1,74 @@
+name: Release Plugin
+
+# Publishing a release is the trigger, so the release exists by the time we
+# attach the file to it. The build runs against the release's tag.
+on:
+  release:
+    types: [published]
+
+# `gh release upload` writes to the release, and the default token is read-only
+# in repositories that keep the default workflow permissions.
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      # Fails fast, before the toolchain is installed: a release tag cannot be
+      # moved, so a mismatch has to be caught before the file is built with a
+      # name that disagrees with the release.
+      - name: Check that the release tag matches gradle.properties
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          want="${TAG#v}"
+          got="$(grep -E '^pluginVersion=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
+          if [ "$want" != "$got" ]; then
+            echo "::error::Release tag ${TAG} does not match pluginVersion in gradle.properties (${got}). Bump the version, commit, and tag again — an existing tag cannot be repointed."
+            exit 1
+          fi
+          echo "VERSION=${want}" >> "$GITHUB_ENV"
+          echo "ZIP=ollama-balance-${want}.zip" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        run: gradle test
+
+      - name: Build plugin distribution
+        run: gradle buildPlugin
+
+      - name: Name the plugin zip
+        run: |
+          set -euo pipefail
+          built="$(find build/distributions -maxdepth 1 -name '*.zip' | head -n 1)"
+          if [ -z "$built" ]; then
+            echo "::error::buildPlugin produced no zip in build/distributions"
+            exit 1
+          fi
+          cp "$built" "$ZIP"
+          ls -l "$ZIP"
+
+      - name: Upload the zip as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP }}
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+
+      # `--clobber` keeps a re-run of this workflow idempotent.
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "$ZIP" --clobber
