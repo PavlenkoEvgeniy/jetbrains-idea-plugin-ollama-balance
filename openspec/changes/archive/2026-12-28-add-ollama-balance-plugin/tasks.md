@@ -33,8 +33,8 @@
 
 - [x] 5.1 Fill in `GLOSSARY.md` with the domain terms and link to the source VS Code extension; verify the terms match tooltip and README wording
 - [x] 5.2 Add `.github/workflows/release.yml` and `.github/workflows/ci.yml`: tag check, tests, `buildPlugin`, attaching the zip to the release; verify YAML syntax and consistency with `pluginVersion`
-- [ ] 5.3 Run `openspec validate --strict add-ollama-balance-plugin`, confirm CI tests and the plugin build pass in GitHub Actions, and record the result
-- [ ] 5.4 Create the public GitHub repository, commit and push, merge the change, and publish the `v1.0.0` release with the zip artifact; verify the release and artifact via `gh`
+- [x] 5.3 Run `openspec validate --strict add-ollama-balance-plugin`, confirm CI tests and the plugin build pass in GitHub Actions, and record the result
+- [x] 5.4 Create the public GitHub repository, commit and push, merge the change, and publish the `v1.0.0` release with the zip artifact; verify the release and artifact via `gh`
 
 ## Workflow follow-up
 
