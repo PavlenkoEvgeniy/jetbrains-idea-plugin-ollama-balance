@@ -32,7 +32,7 @@ public class StatusRendererTest {
   @Test
   public void creditsBranchShowsRemainingAmount() {
     StatusRenderer.ShortText text = StatusRenderer.shortText(new View.Ok(credits(72.5, 25, 100.0, null)));
-    assertEquals("☁ Ollama $97.50", text.text());
+    assertEquals("$97.50", text.text());
     assertEquals(0.275, text.used(), 1e-9);
     assertEquals(StatusRenderer.Tone.NORMAL, StatusRenderer.tone(text.used()));
   }
@@ -48,7 +48,7 @@ public class StatusRendererTest {
   @Test
   public void purchasedCreditsDoNotHidePlanExhaustion() {
     StatusRenderer.ShortText text = StatusRenderer.shortText(new View.Ok(credits(10, 500, 100.0, null)));
-    assertEquals("☁ Ollama $510.00", text.text());
+    assertEquals("$510.00", text.text());
     assertEquals(StatusRenderer.Tone.DANGER, StatusRenderer.tone(text.used()));
   }
 
@@ -60,16 +60,25 @@ public class StatusRendererTest {
   }
 
   @Test
-  public void legacyBranchShowsPrimaryWindowPercentage() {
+  public void legacyBranchShowsPrimaryWindowUsedPercentage() {
     StatusRenderer.ShortText text = StatusRenderer.shortText(new View.Ok(percent(null)));
-    assertEquals("☁ Ollama 80%", text.text());
+    assertEquals("20%", text.text());
     assertEquals(0.20, text.used(), 1e-9);
+  }
+
+  @Test
+  public void legacyBranchShowsUsedPercentageForWeeklyWindow() {
+    List<QuotaWindow> windows = List.of(
+        new QuotaWindow(WindowName.SESSION, 0.25, Instant.parse("2026-10-01T07:00:00Z")),
+        new QuotaWindow(WindowName.WEEKLY, 0.60, Instant.parse("2026-10-05T00:00:00Z")));
+    Snapshot snapshot = new Snapshot(new QuotaSnapshot(new PercentQuota(windows), null, FETCHED), null);
+    assertEquals("60%", StatusRenderer.shortText(new View.Ok(snapshot)).text());
   }
 
   @Test
   public void noKeyStateExplainsWhereToCreateAndHowToSetKey() {
     View view = new View.NoKey(null);
-    assertEquals("🔑 Ollama: no key", StatusRenderer.shortText(view).text());
+    assertEquals("no key", StatusRenderer.shortText(view).text());
     String tooltip = StatusRenderer.tooltipHtml(view);
     assertTrue(tooltip.contains("No API key set"));
     assertTrue(tooltip.contains("https://ollama.com/settings/keys"));
@@ -83,7 +92,7 @@ public class StatusRendererTest {
     RequestError error = new RequestError(RequestError.Kind.NETWORK, "Network request failed: offline");
     View view = new View.Failed(error, snapshot, FETCHED);
     StatusRenderer.ShortText text = StatusRenderer.shortText(view);
-    assertEquals("☁ Ollama $97.50 ⚠", text.text());
+    assertEquals("$97.50 ⚠", text.text());
     assertNotNullUsed(text);
     String tooltip = StatusRenderer.tooltipHtml(view);
     assertTrue(tooltip.contains("read before this failure"));
@@ -96,17 +105,17 @@ public class StatusRendererTest {
     Snapshot snapshot = credits(72.5, 25, 100.0, null);
     RequestError error = new RequestError(RequestError.Kind.AUTH, "ollama.com rejected the API key (HTTP 401/403).");
     View view = new View.Failed(error, snapshot, FETCHED);
-    assertEquals("⚠ Ollama: bad key", StatusRenderer.shortText(view).text());
+    assertEquals("⚠ bad key", StatusRenderer.shortText(view).text());
     assertFalse(StatusRenderer.tooltipHtml(view).contains("read before this failure"));
     assertTrue(StatusRenderer.detailsText(view).contains("No data to show"));
   }
 
   @Test
   public void failuresWithoutPreviousValueShowShortReason() {
-    assertEquals("⚠ Ollama: offline", shortErrorFor(new RequestError(RequestError.Kind.NETWORK, "offline")));
-    assertEquals("⚠ Ollama: rate limited", shortErrorFor(new RequestError(RequestError.Kind.RATE_LIMIT, "slow")));
-    assertEquals("⚠ Ollama: HTTP 500", shortErrorFor(new RequestError(RequestError.Kind.HTTP, "500", 500, null, null)));
-    assertEquals("⚠ Ollama: bad data", shortErrorFor(new RequestError(RequestError.Kind.PARSE, "bad json")));
+    assertEquals("⚠ offline", shortErrorFor(new RequestError(RequestError.Kind.NETWORK, "offline")));
+    assertEquals("⚠ rate limited", shortErrorFor(new RequestError(RequestError.Kind.RATE_LIMIT, "slow")));
+    assertEquals("⚠ HTTP 500", shortErrorFor(new RequestError(RequestError.Kind.HTTP, "500", 500, null, null)));
+    assertEquals("⚠ bad data", shortErrorFor(new RequestError(RequestError.Kind.PARSE, "bad json")));
   }
 
   private static String shortErrorFor(RequestError error) {
@@ -131,13 +140,62 @@ public class StatusRendererTest {
   }
 
   @Test
-  public void legacyTooltipShowsEveryWindow() {
+  public void legacyTooltipShowsEveryWindowIncludingFiveHourSession() {
     String tooltip = StatusRenderer.tooltipHtml(new View.Ok(percent(null)));
-    assertTrue(tooltip.contains("Remaining monthly window: <b>80%</b>"));
-    assertTrue(tooltip.contains("Session: 75% left (25% used)"));
-    assertTrue(tooltip.contains("Weekly: 40% left (60% used)"));
-    assertTrue(tooltip.contains("Monthly: 80% left (20% used)"));
+    assertTrue(tooltip.contains("Window usage:"));
+    assertTrue(tooltip.contains("Session (5 hours): 25% used"));
+    assertTrue(tooltip.contains("Weekly: 60% used"));
+    assertTrue(tooltip.contains("Monthly: 20% used"));
     assertTrue(tooltip.contains("Monthly resets: 31-Oct-2026 00:00 UTC"));
+    assertFalse(tooltip.contains("left"));
+    assertFalse(tooltip.contains("Remaining monthly"));
+  }
+
+  @Test
+  public void legacyDetailsShowsEveryWindowIncludingFiveHourSession() {
+    String details = StatusRenderer.detailsText(new View.Ok(percent(null)));
+    assertTrue(details.contains("Window usage:"));
+    assertTrue(details.contains("Session (5 hours): 25% used"));
+    assertTrue(details.contains("Weekly: 60% used"));
+    assertTrue(details.contains("Monthly: 20% used"));
+    assertTrue(details.contains("Monthly resets: 31-Oct-2026 00:00 UTC"));
+  }
+
+  @Test
+  public void legacyWithoutWindowsShowsDashWithoutProductName() {
+    Snapshot snapshot = new Snapshot(new QuotaSnapshot(new PercentQuota(List.of()), null, FETCHED), null);
+    StatusRenderer.ShortText text = StatusRenderer.shortText(new View.Ok(snapshot));
+    assertEquals("—", text.text());
+    assertNull(text.used());
+    assertFalse(text.text().contains("Ollama"));
+  }
+
+  @Test
+  public void staleLegacyShowsUsedPercentageWithMark() {
+    Snapshot snapshot = new Snapshot(
+        new QuotaSnapshot(new PercentQuota(List.of(
+            new QuotaWindow(WindowName.WEEKLY, 0.60, Instant.parse("2026-10-05T00:00:00Z")))), null, FETCHED),
+        null);
+    RequestError error = new RequestError(RequestError.Kind.NETWORK, "offline");
+    View view = new View.Failed(error, snapshot, FETCHED);
+    assertEquals("60% ⚠", StatusRenderer.shortText(view).text());
+  }
+
+  @Test
+  public void statusShortTextsOmitProductNameForEveryState() {
+    RequestError offline = new RequestError(RequestError.Kind.NETWORK, "offline");
+    List<View> views = List.of(
+        new View.Ok(credits(72.5, 25, 100.0, null)),
+        new View.Ok(percent(null)),
+        new View.NoKey(null),
+        new View.Failed(offline, credits(72.5, 25, 100.0, null), FETCHED),
+        new View.Failed(offline, null, null));
+    for (View view : views) {
+      String text = StatusRenderer.shortText(view).text();
+      assertFalse(text.contains("Ollama"));
+      assertFalse(text.contains("☁"));
+      assertFalse(text.contains("🔑"));
+    }
   }
 
   @Test

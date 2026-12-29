@@ -7,7 +7,7 @@ A JetBrains IDE plugin that shows in the status bar how much ollama.com cloud qu
 ### Displayed value
 
 **Remaining**:
-The part of the quota not yet spent by the account. In dollars when the API provides them; in percent only on legacy plans where the API returns a share alone.
+The part of the quota not yet spent by the account. Shown in dollars when the API provides them. On legacy plans the API reports the remaining share (`remaining_percent`), but the plugin displays the used share (`1 − remaining`) to match ollama.com.
 
 **Credits**:
 Money that measures quota on new-plan accounts. Split into included and purchased.
@@ -29,13 +29,16 @@ The moment the quota is refreshed: the end of the period on new plans, a window'
 ### Usage
 
 **Usage fraction**:
-The domain quantity: the spent share of the quota, a number from 0 to 1. Remaining = 1 − fraction. It is the unit for all thresholds and colours.
+The domain quantity: the spent share of the quota, a number from 0 to 1. Remaining = 1 − fraction. It is the unit for all thresholds and colours, and the value displayed as a percentage on legacy plans.
 This is a domain concept, not a wire field. There are several wire representations, and they disagree both in unit and in polarity: `usage` is spent, a fraction 0..1; `remaining_percent` is left, percent 0..100. They are converted to the domain quantity exactly once, at the parsing boundary; raw wire values never travel further.
 _Avoid_: calling `usage` or `remaining_percent` a "usage fraction" without saying it is a wire value
 
 **Usage window**:
 The interval to which quota applies on legacy plans: monthly, weekly, or session. New plans have no windows — only a period.
 _Avoid_: period (for legacy windows), limit
+
+**Session window**:
+The rolling 5-hour usage window on legacy plans (wire name `session`), displayed as `Session (5 hours)`.
 
 **Spend**:
 The amount spent over a time range. Statistics, not quota: it comes from `GET /api/usage` (`totals.usage_usd`) and does not count towards the remaining balance.

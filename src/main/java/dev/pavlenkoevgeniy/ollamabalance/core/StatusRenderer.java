@@ -54,11 +54,11 @@ public final class StatusRenderer {
       return new ShortText(valueText(ok.snapshot()), usedFraction(ok.snapshot()));
     }
     if (view instanceof View.NoKey) {
-      return new ShortText("🔑 Ollama: no key", null);
+      return new ShortText("no key", null);
     }
     View.Failed failed = (View.Failed) view;
     if (isFatal(failed.error().kind) || failed.lastSnapshot() == null) {
-      return new ShortText("⚠ Ollama: " + shortError(failed.error()), null);
+      return new ShortText("⚠ " + shortError(failed.error()), null);
     }
     return new ShortText(
         valueText(failed.lastSnapshot()) + STALE_MARK,
@@ -72,13 +72,11 @@ public final class StatusRenderer {
   private static String valueText(Snapshot snapshot) {
     Quota quota = snapshot.quota().quota();
     if (quota instanceof CreditsQuota credits) {
-      return "☁ Ollama " + Format.money(QuotaParser.remainingUsd(credits));
+      return Format.money(QuotaParser.remainingUsd(credits));
     }
     PercentQuota percent = (PercentQuota) quota;
     QuotaWindow primary = QuotaParser.primaryWindow(percent.windows());
-    return primary == null
-        ? "☁ Ollama —"
-        : "☁ Ollama " + Format.percent(1 - primary.used());
+    return primary == null ? "—" : Format.percent(primary.used());
   }
 
   public static String tooltipHtml(View view) {
@@ -174,12 +172,10 @@ public final class StatusRenderer {
       html.append("The response carried no usage windows.<br>");
       return;
     }
-    html.append("Remaining ").append(primary.name().label.toLowerCase())
-        .append(" window: <b>").append(Format.percent(1 - primary.used())).append("</b><br>");
+    html.append("Window usage:<br>");
     for (QuotaWindow window : percent.windows()) {
       html.append("- ").append(window.name().label).append(": ")
-          .append(Format.percent(1 - window.used())).append(" left (")
-          .append(Format.percent(window.used())).append(" used)<br>");
+          .append(Format.percent(window.used())).append(" used<br>");
     }
     if (primary.resetsAt() != null) {
       html.append("- ").append(primary.name().label).append(" resets: ")
@@ -226,12 +222,10 @@ public final class StatusRenderer {
       text.append("The response carried no usage windows.\n");
       return;
     }
-    text.append("Remaining ").append(primary.name().label.toLowerCase())
-        .append(" window: ").append(Format.percent(1 - primary.used())).append('\n');
+    text.append("Window usage:\n");
     for (QuotaWindow window : percent.windows()) {
       text.append("  ").append(window.name().label).append(": ")
-          .append(Format.percent(1 - window.used())).append(" left (")
-          .append(Format.percent(window.used())).append(" used)\n");
+          .append(Format.percent(window.used())).append(" used\n");
     }
     if (primary.resetsAt() != null) {
       text.append("  ").append(primary.name().label).append(" resets: ")
