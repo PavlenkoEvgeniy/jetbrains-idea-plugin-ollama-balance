@@ -2,6 +2,7 @@ package dev.pavlenkoevgeniy.ollamabalance;
 
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.options.Configurable;
+import com.intellij.util.ui.UIUtil;
 import dev.pavlenkoevgeniy.ollamabalance.core.PollingPolicy;
 import java.awt.BorderLayout;
 import javax.swing.BorderFactory;
@@ -9,6 +10,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
+import javax.swing.JTextArea;
 import javax.swing.SpinnerNumberModel;
 
 /** Settings UI for the poll interval. The API key stays in PasswordSafe. */
@@ -35,12 +37,21 @@ public final class OllamaBalanceConfigurable implements Configurable {
       row.add(new JLabel("Poll interval (seconds):"), BorderLayout.WEST);
       row.add(spinner, BorderLayout.CENTER);
 
-      JLabel hint = new JLabel(
-          "<html>How often to poll <code>ollama.com/api/balance</code> for the remaining credits "
-              + "and <code>ollama.com/api/usage</code> for spend statistics. Failures back off up to "
-              + "8×; a <code>429</code> is obeyed through its <code>Retry-After</code> header.</html>");
+      JTextArea hint = new JTextArea(
+          "How often to poll ollama.com/api/balance for the remaining credits "
+              + "and ollama.com/api/usage for spend statistics. Failures back off up to "
+              + "8×; a 429 is obeyed through its Retry-After header.");
+      hint.setEditable(false);
+      hint.setFocusable(false);
+      hint.setOpaque(false);
+      hint.setBorder(null);
+      hint.setLineWrap(true);
+      hint.setWrapStyleWord(true);
+      hint.setRows(3);
+      hint.setFont(UIUtil.getLabelFont());
+      hint.setForeground(UIUtil.getLabelForeground());
       JPanel hintPanel = new JPanel(new BorderLayout());
-      hintPanel.add(hint, BorderLayout.NORTH);
+      hintPanel.add(hint, BorderLayout.CENTER);
 
       panel = new JPanel(new BorderLayout(8, 12));
       panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
