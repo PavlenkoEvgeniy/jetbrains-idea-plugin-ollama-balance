@@ -40,7 +40,7 @@ If no API key is stored, the plugin SHALL NOT make network requests and SHALL sh
 
 #### Scenario: Startup without a key
 - **WHEN** the plugin starts and `PasswordSafe` has no key
-- **THEN** the widget shows `🔑 Ollama: no key` and no network requests are sent
+- **THEN** the widget shows the Ollama icon followed by `no key` and no network requests are sent
 
 #### Scenario: Tooltip without a key
 - **WHEN** the user hovers over the widget in the "no key" state

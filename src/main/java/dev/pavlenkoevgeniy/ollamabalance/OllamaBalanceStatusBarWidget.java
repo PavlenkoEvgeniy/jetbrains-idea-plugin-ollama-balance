@@ -6,6 +6,7 @@ import com.intellij.openapi.actionSystem.ActionPlaces;
 import com.intellij.openapi.actionSystem.ActionPopupMenu;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.util.IconLoader;
 import com.intellij.openapi.wm.CustomStatusBarWidget;
 import com.intellij.openapi.wm.StatusBar;
 import com.intellij.ui.JBColor;
@@ -16,12 +17,15 @@ import java.awt.Cursor;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
+import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 
 /** Status bar label that renders the current quota view and opens the action popup on click. */
 public final class OllamaBalanceStatusBarWidget implements CustomStatusBarWidget, OllamaBalanceService.Listener {
   public static final String WIDGET_ID = "OllamaBalance";
+  private static final Icon OLLAMA_ICON =
+      IconLoader.getIcon("/icons/ollama.svg", OllamaBalanceStatusBarWidget.class);
   private static final JBColor WARNING_COLOR = new JBColor(0xB45309, 0xFBBF24);
   private static final JBColor DANGER_COLOR = new JBColor(0xB91C1C, 0xF87171);
 
@@ -30,7 +34,7 @@ public final class OllamaBalanceStatusBarWidget implements CustomStatusBarWidget
   private volatile OllamaBalanceService service;
 
   public OllamaBalanceStatusBarWidget() {
-    label = new JLabel();
+    label = new JLabel(OLLAMA_ICON);
     label.setOpaque(false);
     label.setFont(UIUtil.getLabelFont());
     label.setForeground(UIUtil.getLabelForeground());
