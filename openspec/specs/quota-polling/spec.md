@@ -78,6 +78,14 @@ The "Update Now" action SHALL start a poll immediately, ignoring the current bac
 - **WHEN** the user changes the interval in settings and applies the changes
 - **THEN** backoff is reset and the next poll is scheduled with the new interval
 
+### Requirement: Settings hint wraps within the panel
+
+The plugin settings screen SHALL display the poll-interval explanation wrapped to the available panel width and SHALL NOT require horizontal scrolling.
+
+#### Scenario: Explanation fits a narrow settings panel
+- **WHEN** the plugin settings screen is narrower than the explanation's unwrapped line
+- **THEN** the explanation wraps onto multiple lines and no horizontal scrollbar is shown
+
 ### Requirement: Network address restrictions
 
 The plugin SHALL make network requests only to `https://ollama.com/api/balance` and `https://ollama.com/api/usage` and SHALL NOT send telemetry or data anywhere else.
