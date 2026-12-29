@@ -76,7 +76,19 @@ public final class StatusRenderer {
     }
     PercentQuota percent = (PercentQuota) quota;
     QuotaWindow primary = QuotaParser.primaryWindow(percent.windows());
-    return primary == null ? "—" : Format.percent(primary.used());
+    if (primary == null) return "—";
+    StringBuilder text = new StringBuilder(Format.percent(primary.used()));
+    QuotaWindow session = null;
+    for (QuotaWindow window : percent.windows()) {
+      if (window.name() == WindowName.SESSION) {
+        session = window;
+        break;
+      }
+    }
+    if (session != null && primary.name() != WindowName.SESSION) {
+      text.append(" (5h ").append(Format.percent(session.used())).append(")");
+    }
+    return text.toString();
   }
 
   public static String tooltipHtml(View view) {

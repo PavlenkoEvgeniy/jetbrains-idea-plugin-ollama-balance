@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>dev.pavlenkoevgeniy.ollama-balance</id>
   <name>Ollama Balance</name>
-  <version>1.1.0</version>
+  <version>1.2.0</version>
   <vendor>PavlenkoEvgeniy</vendor>
   <description><![CDATA[
     Shows how many ollama.com cloud credits are left in the IDE status bar.

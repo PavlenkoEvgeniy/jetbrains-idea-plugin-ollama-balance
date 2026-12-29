@@ -22,6 +22,18 @@ The plugin SHALL register an `Ollama Balance` widget in the status bar. For the 
 - **WHEN** the plugin has no stored API key
 - **THEN** the widget shows the Ollama icon followed by `no key`
 
+### Requirement: Legacy session percentage in the status bar
+
+When a legacy response contains a session window alongside another primary window, the status-bar widget SHALL show both used percentages: the primary window first, then `(5h <session percent>)`. When the session window is the primary window or is absent, the widget SHALL show only the primary percentage.
+
+#### Scenario: Weekly and session windows are both shown
+- **WHEN** the API returned `weekly.remaining_percent = 40` and `session.remaining_percent = 25`
+- **THEN** the widget shows the Ollama icon followed by `60% (5h 75%)`
+
+#### Scenario: Session-only response is not duplicated
+- **WHEN** the API returned only `session.remaining_percent = 75`
+- **THEN** the widget shows the Ollama icon followed by `25%`
+
 ### Requirement: Colour thresholds by usage fraction
 
 The widget SHALL colour the value orange at a usage fraction ≥ 50 % and red at ≥ 90 %. When the response has no basis for a fraction (no allowance or no legacy window), the widget SHALL stay uncoloured.
