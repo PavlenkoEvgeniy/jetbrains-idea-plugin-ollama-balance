@@ -62,17 +62,33 @@ public class StatusRendererTest {
   @Test
   public void legacyBranchShowsPrimaryWindowUsedPercentage() {
     StatusRenderer.ShortText text = StatusRenderer.shortText(new View.Ok(percent(null)));
-    assertEquals("20%", text.text());
+    assertEquals("20% (5h 25%)", text.text());
     assertEquals(0.20, text.used(), 1e-9);
   }
 
   @Test
-  public void legacyBranchShowsUsedPercentageForWeeklyWindow() {
+  public void legacyBranchShowsUsedPercentageForWeeklyWindowWithSession() {
     List<QuotaWindow> windows = List.of(
-        new QuotaWindow(WindowName.SESSION, 0.25, Instant.parse("2026-10-01T07:00:00Z")),
+        new QuotaWindow(WindowName.SESSION, 0.75, Instant.parse("2026-10-01T07:00:00Z")),
+        new QuotaWindow(WindowName.WEEKLY, 0.60, Instant.parse("2026-10-05T00:00:00Z")));
+    Snapshot snapshot = new Snapshot(new QuotaSnapshot(new PercentQuota(windows), null, FETCHED), null);
+    assertEquals("60% (5h 75%)", StatusRenderer.shortText(new View.Ok(snapshot)).text());
+  }
+
+  @Test
+  public void legacyBranchWithoutSessionShowsPrimaryOnly() {
+    List<QuotaWindow> windows = List.of(
         new QuotaWindow(WindowName.WEEKLY, 0.60, Instant.parse("2026-10-05T00:00:00Z")));
     Snapshot snapshot = new Snapshot(new QuotaSnapshot(new PercentQuota(windows), null, FETCHED), null);
     assertEquals("60%", StatusRenderer.shortText(new View.Ok(snapshot)).text());
+  }
+
+  @Test
+  public void legacySessionOnlyIsNotDuplicated() {
+    List<QuotaWindow> windows = List.of(
+        new QuotaWindow(WindowName.SESSION, 0.25, Instant.parse("2026-10-01T07:00:00Z")));
+    Snapshot snapshot = new Snapshot(new QuotaSnapshot(new PercentQuota(windows), null, FETCHED), null);
+    assertEquals("25%", StatusRenderer.shortText(new View.Ok(snapshot)).text());
   }
 
   @Test

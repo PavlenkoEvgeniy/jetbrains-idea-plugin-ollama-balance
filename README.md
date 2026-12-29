@@ -13,7 +13,7 @@ Every state is prefixed by the ollama.com favicon icon; the status bar no longer
 | State | Looks like | Means |
 | --- | --- | --- |
 | Credits | `[Ollama icon] $97.50` | The remaining amount in dollars (included credits plus unexpired purchased ones) |
-| Legacy plan | `[Ollama icon] 62%` | The used percentage of the primary window, matching ollama.com (here 62% used, 38% left) |
+| Legacy plan | `[Ollama icon] 62% (5h 25%)` | The used percentage of the primary window, matching ollama.com, plus the 5-hour session used percentage when present (here 62% weekly used and 25% session used) |
 | No key | `[Ollama icon] no key` | No API key has been stored yet |
 | Degraded, with a previous value | `[Ollama icon] $97.50 ⚠` | The last successful reading, kept in place while the API is unreachable |
 | Degraded, with nothing to show | `[Ollama icon] ⚠ bad key`, `offline`, `rate limited`, `HTTP 500`, `bad data` | The failure itself, because there is no stale value to fall back on |
