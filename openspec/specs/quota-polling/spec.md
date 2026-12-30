@@ -86,6 +86,14 @@ The plugin settings screen SHALL display the poll-interval explanation as `Time 
 - **WHEN** the plugin settings screen is shown
 - **THEN** the explanation reads `Time interval for balance update.` and no horizontal scrollbar is shown
 
+### Requirement: Settings spinner keeps its natural width
+
+The plugin settings screen SHALL show the poll-interval spinner at its preferred width beside the "Poll interval (seconds):" label, not stretched across the panel.
+
+#### Scenario: Spinner is not stretched
+- **WHEN** the plugin settings screen is shown
+- **THEN** the poll-interval spinner keeps its preferred width and sits next to the "Poll interval (seconds):" label
+
 ### Requirement: Network address restrictions
 
 The plugin SHALL make network requests only to `https://ollama.com/api/balance` and `https://ollama.com/api/usage` and SHALL NOT send telemetry or data anywhere else.

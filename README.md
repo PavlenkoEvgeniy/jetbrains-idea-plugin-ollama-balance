@@ -20,7 +20,7 @@ Every state is prefixed by the ollama.com favicon icon; the status bar no longer
 
 The item is coloured from the plan's own usage: orange at ≥ 50 % used, red at ≥ 90 %. It stays uncoloured when the response carries no basis for a fraction — a plan with no allowance. Purchased credits count towards the *amount* shown but never towards the *fraction*, so buying top-ups cannot hide a plan that is nearly exhausted.
 
-Hovering shows a tooltip with the breakdown — included and purchased credits, the plan used percentage, when the quota resets, and the spend statistics. On legacy plans the tooltip lists every usage window as a used percentage, including the 5-hour session window (`Session (5 hours)`) and the weekly window. Clicking the widget opens a menu with **Update Now**, **Set API Key…**, **Show Details**, **Copy Raw Response** and **Open Settings**.
+Hovering shows a tooltip with the breakdown — included and purchased credits, the plan used percentage, when the quota resets, and the spend statistics. On legacy plans the tooltip lists every usage window as a used percentage, including the 5-hour session window (`Session (5 hours)`) and the weekly window. Clicking the widget opens a menu with **Update Now**, **Set API Key…**, **Show Details**, **Ollama dashboard**, **Copy Raw Response** and **Open Settings**.
 
 ## Requirements
 
@@ -63,6 +63,7 @@ The key is written to IntelliJ's `PasswordSafe`, which is backed by the operatin
 | **Update Now** | Forces a refresh, ignoring the current backoff |
 | **Set API Key…** | Stores a key in the system keychain |
 | **Show Details** | Shows the quota breakdown, spend, and the time of the last update |
+| **Ollama dashboard** | Opens `https://ollama.com/dashboard` in the system browser |
 | **Copy Raw Response** | Copies the raw response bodies (never the key) to the clipboard |
 | **Open Settings** | Opens the plugin settings |
 
