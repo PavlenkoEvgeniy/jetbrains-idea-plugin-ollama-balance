@@ -80,11 +80,11 @@ The "Update Now" action SHALL start a poll immediately, ignoring the current bac
 
 ### Requirement: Settings hint wraps within the panel
 
-The plugin settings screen SHALL display the poll-interval explanation wrapped to the available panel width and SHALL NOT require horizontal scrolling.
+The plugin settings screen SHALL display the poll-interval explanation as `Time interval for balance update.` and SHALL NOT require horizontal scrolling.
 
 #### Scenario: Explanation fits a narrow settings panel
-- **WHEN** the plugin settings screen is narrower than the explanation's unwrapped line
-- **THEN** the explanation wraps onto multiple lines and no horizontal scrollbar is shown
+- **WHEN** the plugin settings screen is shown
+- **THEN** the explanation reads `Time interval for balance update.` and no horizontal scrollbar is shown
 
 ### Requirement: Network address restrictions
 

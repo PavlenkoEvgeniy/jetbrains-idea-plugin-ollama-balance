@@ -37,17 +37,14 @@ public final class OllamaBalanceConfigurable implements Configurable {
       row.add(new JLabel("Poll interval (seconds):"), BorderLayout.WEST);
       row.add(spinner, BorderLayout.CENTER);
 
-      JTextArea hint = new JTextArea(
-          "How often to poll ollama.com/api/balance for the remaining credits "
-              + "and ollama.com/api/usage for spend statistics. Failures back off up to "
-              + "8×; a 429 is obeyed through its Retry-After header.");
+      JTextArea hint = new JTextArea("Time interval for balance update.");
       hint.setEditable(false);
       hint.setFocusable(false);
       hint.setOpaque(false);
       hint.setBorder(null);
       hint.setLineWrap(true);
       hint.setWrapStyleWord(true);
-      hint.setRows(3);
+      hint.setRows(1);
       hint.setFont(UIUtil.getLabelFont());
       hint.setForeground(UIUtil.getLabelForeground());
       JPanel hintPanel = new JPanel(new BorderLayout());
