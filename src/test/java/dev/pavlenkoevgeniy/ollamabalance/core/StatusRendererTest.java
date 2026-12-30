@@ -198,6 +198,23 @@ public class StatusRendererTest {
   }
 
   @Test
+  public void tooltipHasNoClickActionFooterInAnyState() {
+    Spend spend = new Spend(16.80911, "7d", Instant.parse("2026-09-30T00:00:00Z"), FETCHED);
+    RequestError offline = new RequestError(RequestError.Kind.NETWORK, "offline");
+    List<View> views = List.of(
+        new View.Ok(credits(72.5, 25, 100.0, spend)),
+        new View.Ok(percent(spend)),
+        new View.NoKey(null),
+        new View.Failed(offline, credits(72.5, 25, 100.0, null), FETCHED),
+        new View.Failed(offline, null, null));
+    for (View view : views) {
+      String tooltip = StatusRenderer.tooltipHtml(view);
+      assertFalse(tooltip.contains("Click the status bar item"));
+      assertFalse(tooltip.contains("Copy raw response"));
+    }
+  }
+
+  @Test
   public void statusShortTextsOmitProductNameForEveryState() {
     RequestError offline = new RequestError(RequestError.Kind.NETWORK, "offline");
     List<View> views = List.of(

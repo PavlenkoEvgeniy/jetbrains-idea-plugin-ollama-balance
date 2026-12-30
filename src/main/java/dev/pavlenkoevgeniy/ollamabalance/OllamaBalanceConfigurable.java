@@ -5,6 +5,7 @@ import com.intellij.openapi.options.Configurable;
 import com.intellij.util.ui.UIUtil;
 import dev.pavlenkoevgeniy.ollamabalance.core.PollingPolicy;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -33,9 +34,9 @@ public final class OllamaBalanceConfigurable implements Configurable {
           PollingPolicy.MIN_INTERVAL_SECONDS,
           PollingPolicy.MAX_INTERVAL_SECONDS,
           10));
-      JPanel row = new JPanel(new BorderLayout(8, 0));
-      row.add(new JLabel("Poll interval (seconds):"), BorderLayout.WEST);
-      row.add(spinner, BorderLayout.CENTER);
+      JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+      row.add(new JLabel("Poll interval (seconds):"));
+      row.add(spinner);
 
       JTextArea hint = new JTextArea("Time interval for balance update.");
       hint.setEditable(false);

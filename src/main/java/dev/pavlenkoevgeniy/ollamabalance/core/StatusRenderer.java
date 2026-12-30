@@ -113,7 +113,6 @@ public final class StatusRenderer {
       appendUpdatedHtml(html, "Updated", ok.snapshot().quota().fetchedAt());
     }
 
-    html.append("<br><br>Click the status bar item for: Update now · Set API key… · Copy raw response");
     html.append("</body></html>");
     return html.toString();
   }

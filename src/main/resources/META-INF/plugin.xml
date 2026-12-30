@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>dev.pavlenkoevgeniy.ollama-balance</id>
   <name>Ollama Balance</name>
-  <version>1.2.2</version>
+  <version>1.3.0</version>
   <vendor>PavlenkoEvgeniy</vendor>
   <description><![CDATA[
     Shows how many ollama.com cloud credits are left in the IDE status bar.
@@ -56,12 +56,20 @@
       <add-to-group group-id="OllamaBalance.Menu" anchor="after" relative-to-action="OllamaBalance.SetApiKey"/>
     </action>
 
+    <action id="OllamaBalance.OpenDashboard"
+            class="dev.pavlenkoevgeniy.ollamabalance.actions.OpenDashboardAction"
+            text="Ollama dashboard"
+            description="Open the Ollama dashboard in the system browser">
+      <add-to-group group-id="OllamaBalance.Popup" anchor="after" relative-to-action="OllamaBalance.ShowDetails"/>
+      <add-to-group group-id="OllamaBalance.Menu" anchor="after" relative-to-action="OllamaBalance.ShowDetails"/>
+    </action>
+
     <action id="OllamaBalance.CopyRawResponse"
             class="dev.pavlenkoevgeniy.ollamabalance.actions.CopyRawResponseAction"
             text="Copy Raw Response"
             description="Copy the raw HTTP response bodies without the API key">
-      <add-to-group group-id="OllamaBalance.Popup" anchor="after" relative-to-action="OllamaBalance.ShowDetails"/>
-      <add-to-group group-id="OllamaBalance.Menu" anchor="after" relative-to-action="OllamaBalance.ShowDetails"/>
+      <add-to-group group-id="OllamaBalance.Popup" anchor="after" relative-to-action="OllamaBalance.OpenDashboard"/>
+      <add-to-group group-id="OllamaBalance.Menu" anchor="after" relative-to-action="OllamaBalance.OpenDashboard"/>
     </action>
 
     <action id="OllamaBalance.OpenSettings"
